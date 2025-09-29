@@ -2,23 +2,29 @@ name: Go Build and Test
 
 on:
   push:
-    branches: [ "master" ]
+    branches: [ "master", "develop" ]
   pull_request:
-    branches: [ "master" ]
+    branches: [ "master", "develop" ]
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version: '1.18'
+          go-version: '1.25.1'
+
+      - name: Install dependencies
+        # 即使没有外部依赖, 这也是一个好习惯, 它会验证 go.mod 文件
+        run: go mod download
 
       - name: Build
         run: go build -v ./...
 
       - name: Test
-        run: go test -v -race ./...
+        run: go test -v -race -coverprofile=coverage.out -covermode=atomic ./...
+
